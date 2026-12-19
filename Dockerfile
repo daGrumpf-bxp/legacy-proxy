@@ -12,10 +12,12 @@ ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=8080
 # Pick up Alpine security fixes published since the node base image was built.
+# The proxy user gets fixed ids: an upgraded busybox adds klogd (100/101), which
+# shifted the auto-assigned ids and left the /data volume unreadable.
 RUN apk upgrade --no-cache \
  && apk add --no-cache sqlite-libs tini \
- && addgroup -S proxy \
- && adduser -S proxy -G proxy \
+ && addgroup -S -g 10001 proxy \
+ && adduser -S -u 10001 -G proxy proxy \
  && mkdir -p /data \
  && chown -R proxy:proxy /data
 COPY package.json package-lock.json* ./
